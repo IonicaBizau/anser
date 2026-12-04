@@ -8,7 +8,6 @@ Add several widely used style codes
 Processes the current chunk of text.
 
 #### Params
-
 - **String** `text`: The input text.
 - **Object** `options`: An object containing the following fields:
  - `json` (Boolean): If `true`, the result will be an object.
