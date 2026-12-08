@@ -97,6 +97,42 @@ describe("Anser", () => {
 
     });
 
+    describe("OSC 8 hyperlinks", () => {
+        it("should not parse hyperlinks by default", () => {
+            const start = "see \x1B]8;;http://link.to/me\x07my \x1B[1mlink\x1B]8;;\x07";
+            Anser.ansiToHtml(start).should.eql("see \x1B]8;;http://link.to/me\x07my <span style=\"font-weight:bold\">link\x1B]8;;\x07</span>");
+            Anser.ansiToText(start).should.eql("see \x1B]8;;http://link.to/me\x07my link\x1B]8;;\x07");
+            Anser.ansiToJson(start).forEach((entry) => entry.should.not.have.property("link"));
+        });
+        it("should convert a hyperlink to html", () => {
+            const start = "see \x1B]8;;http://link.to/me\x07my link\x1B]8;;\x07 here";
+            const expected = "see <a href=\"http://link.to/me\">my link</a> here";
+            Anser.ansiToHtml(start, { hyperlinks: true }).should.eql(expected);
+        });
+        it("should support params, the ST terminator and colors", () => {
+            const start = "\x1B]8;id=1;https://x.y\x1B\\\x1B[32mgreen\x1B[0m\x1B]8;;\x1B\\";
+            const expected = "<a href=\"https://x.y\"><span style=\"color:rgb(0, 187, 0)\">green</span></a>";
+            Anser.ansiToHtml(start, { hyperlinks: true }).should.eql(expected);
+        });
+        it("should not render unsafe urls as links", () => {
+            const start = "\x1B]8;;javascript:alert(1)\x07x\x1B]8;;\x07";
+            Anser.ansiToHtml(start, { hyperlinks: true }).should.eql("x");
+        });
+        it("should strip hyperlinks from text", () => {
+            const start = "see \x1B]8;;http://link.to/me\x07my link\x1B]8;;\x07 here";
+            Anser.ansiToText(start, { hyperlinks: true }).should.eql("see my link here");
+        });
+        it("should add the link to json", () => {
+            const start = "see \x1B]8;;http://link.to/me\x07my link\x1B]8;;\x07 here";
+            const output = Anser.ansiToJson(start, { remove_empty: true, hyperlinks: true });
+            output.map((entry) => [entry.content, entry.link]).should.eql([
+                ["see ", null],
+                ["my link", "http://link.to/me"],
+                [" here", null]
+            ]);
+        });
+    });
+
     describe("ansi to html", () => {
         describe("default colors", () => {
             it("should transform a foreground to html", () => {

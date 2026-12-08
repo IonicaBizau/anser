@@ -50,6 +50,8 @@ declare namespace Anser {
         decoration: null | DecorationName;
         /** All decorations that apply to the text. */
         decorations: Array<DecorationName>;
+        /** The URL of the OSC 8 hyperlink the text belongs to, or `null` (only set when `hyperlinks: true`). */
+        link?: null | string;
         /** `true` if the colors were processed, `false` otherwise. */
         was_processed: boolean;
 
@@ -63,6 +65,8 @@ declare namespace Anser {
         /** If `true`, HTML classes will be appended to the HTML output. */
         use_classes?: boolean;
         remove_empty?: boolean;
+        /** If `true`, OSC 8 hyperlinks are parsed (HTML `<a>` elements, `link` field in JSON, removed from text). */
+        hyperlinks?: boolean;
     }
 
     type OptionsWithJson = AnserOptions & { json: true };
