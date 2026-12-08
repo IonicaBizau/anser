@@ -648,5 +648,15 @@ describe("Anser", () => {
             });
             output[0].clearLine.should.eql(true);
         });
+        it("should not repeat decorations that are set more than once", () => {
+            const start = "\x1B[1m\x1B[1;4;1mbold \x1B[22mnormal";
+            const output = Anser.ansiToJson(start, {
+                remove_empty: true
+            });
+            output.map((entry) => [entry.content, entry.decorations]).should.eql([
+                ["bold ", ["bold", "underline"]],
+                ["normal", ["underline"]]
+            ]);
+        });
     });
 });
