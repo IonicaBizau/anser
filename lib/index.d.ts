@@ -2,7 +2,36 @@
 // Project: https://github.com/IonicaBizau/anser
 
 declare namespace Anser {
-    type DecorationName = 'bold' | 'dim' | 'italic' | 'underline' | 'blink' | 'reverse' | 'hidden' | 'strikethrough';
+    export type DecorationName = 'bold' | 'dim' | 'italic' | 'underline' | 'blink' | 'reverse' | 'hidden' | 'strikethrough';
+
+    /** The basic ANSI color names. */
+    export type ColorName = 'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white';
+
+    /**
+     * The color values used when `use_classes` is `true` (e.g. the `fg`/`bg`
+     * fields in the JSON output). Palette colors `0-15` map to the named
+     * classes, `16-255` to `ansi-palette-<n>`, and true colors to
+     * `ansi-truecolor`.
+     */
+    export type ColorClassName =
+        | `ansi-${ColorName}`
+        | `ansi-bright-${ColorName}`
+        | `ansi-palette-${number}`
+        | 'ansi-truecolor';
+
+    /**
+     * All the class names that may appear in the HTML output when
+     * `use_classes` is `true`.
+     *
+     * The `reverse` decoration has no class: it swaps the foreground and
+     * background colors and adds the `data-ansi-is-inverted="true"` attribute.
+     * True colors also add `data-ansi-truecolor-fg`/`data-ansi-truecolor-bg`
+     * attributes containing the `r, g, b` value.
+     */
+    export type ClassName =
+        | `${ColorClassName}-fg`
+        | `${ColorClassName}-bg`
+        | `ansi-${Exclude<DecorationName, 'reverse'>}`;
 
     export interface AnserJsonEntry {
         /** The text. */

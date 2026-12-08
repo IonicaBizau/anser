@@ -17,6 +17,22 @@
  - Converts links into HTML elements
  - Friendly APIs to use with  virtual dom libraries
 
+## :art: CSS classes
+
+When `use_classes: true` is passed, the HTML output uses the following class names instead of inline styles, so you can style them with CSS:
+
+| Class name | Description |
+|---|---|
+| `ansi-{color}-fg` / `ansi-{color}-bg` | Foreground / background color, where `{color}` is one of `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white` (codes `30-37`/`40-47` and palette colors `0-7`). |
+| `ansi-bright-{color}-fg` / `ansi-bright-{color}-bg` | Bright foreground / background color (codes `90-97`/`100-107` and palette colors `8-15`). |
+| `ansi-palette-{n}-fg` / `ansi-palette-{n}-bg` | 256-color palette foreground / background, where `{n}` is `16-255`. |
+| `ansi-truecolor-fg` / `ansi-truecolor-bg` | 24-bit (true) color. The `r, g, b` value is set in the `data-ansi-truecolor-fg` / `data-ansi-truecolor-bg` attribute. |
+| `ansi-bold`, `ansi-dim`, `ansi-italic`, `ansi-underline`, `ansi-blink`, `ansi-hidden`, `ansi-strikethrough` | Text decorations. |
+
+The `reverse` decoration has no class: the foreground and background colors are swapped and the `data-ansi-is-inverted="true"` attribute is added.
+
+In TypeScript, these class names are available as the `Anser.ClassName` type.
+
 ## :cloud: Installation
 
 ```sh

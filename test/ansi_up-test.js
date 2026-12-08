@@ -413,6 +413,32 @@ describe("Anser", () => {
                     const l = Anser.ansiToHtml(start, {use_classes: true});
                     l.should.eql(expected);
                 });
+                it("does not leak the true color after a reset", () => {
+                    const start = "\x1B[38;2;1;2;3mfoo\x1B[0m \x1B[7mbar\x1B[0m";
+                    const expected = "<span class=\"ansi-truecolor-fg\" data-ansi-truecolor-fg=\"1, 2, 3\">foo</span> <span class=\"ansi-black-fg ansi-white-bg\" data-ansi-is-inverted=\"true\">bar</span>";
+                    const l = Anser.ansiToHtml(start, {use_classes: true});
+                    l.should.eql(expected);
+                });
+                it("does not leak the true color after resetting the foreground/background", () => {
+                    const start = "\x1B[38;2;1;2;3;48;2;4;5;6mfoo\x1B[39;49;7mbar\x1B[0m";
+                    const expected = "<span class=\"ansi-truecolor-fg ansi-truecolor-bg\" data-ansi-truecolor-fg=\"1, 2, 3\" data-ansi-truecolor-bg=\"4, 5, 6\">foo</span><span class=\"ansi-black-fg ansi-white-bg\" data-ansi-is-inverted=\"true\">bar</span>";
+                    const l = Anser.ansiToHtml(start, {use_classes: true});
+                    l.should.eql(expected);
+                });
+                it("does not leak the true color after setting another color", () => {
+                    const start = "\x1B[38;2;1;2;3mfoo\x1B[31;7mbar\x1B[0m";
+                    const expected = "<span class=\"ansi-truecolor-fg\" data-ansi-truecolor-fg=\"1, 2, 3\">foo</span><span class=\"ansi-black-fg ansi-red-bg\" data-ansi-is-inverted=\"true\">bar</span>";
+                    const l = Anser.ansiToHtml(start, {use_classes: true});
+                    l.should.eql(expected);
+                });
+                it("does not leak the true color in the json output", () => {
+                    const start = "\x1B[38;2;1;2;3;48;2;4;5;6mfoo\x1B[0m\x1B[1mbar\x1B[0m";
+                    const output = Anser.ansiToJson(start, {use_classes: true, remove_empty: true});
+                    output[0].fg_truecolor.should.eql("1, 2, 3");
+                    output[0].bg_truecolor.should.eql("4, 5, 6");
+                    (output[1].fg_truecolor === null).should.eql(true);
+                    (output[1].bg_truecolor === null).should.eql(true);
+                });
             });
         });
 
